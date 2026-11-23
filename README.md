@@ -152,7 +152,7 @@ Open an issue first; follow PEP 8; add tests; update documentation.
 
 ## Contact
 
-- **Matvei Igumnov** (developer) — `iqumnov@proton.me`
+- **Matvei Igumnov** (developer) — `matvei@iqumnov.com`
 - **Kirill Pitelinsky** (supervisor) — `yekadath@gmail.com`
 
 **Affiliation:** Moscow Polytechnic University, Department of Information Security
@@ -305,7 +305,7 @@ pytest -q
 
 ## Контакты
 
-- **Матвей Игумнов** (разработчик) — `iqumnov@proton.me`
+- **Матвей Игумнов** (разработчик) — `matvei@iqumnov.com`
 - **Кирилл Пителинский** (научный руководитель) — `yekadath@gmail.com`
 
 **Аффилиация:** Московский политехнический университет, кафедра «Информационная безопасность».
