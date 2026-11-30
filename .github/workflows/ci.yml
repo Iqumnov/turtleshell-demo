@@ -41,3 +41,4 @@ jobs:
           pytest -v
           python turtleshell_contour3.py --output-dir out
           test -f out/figure7_qutip.csv
+

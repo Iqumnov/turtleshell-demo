@@ -12,7 +12,7 @@ repository-code: "https://github.com/Iqumnov/turtleshell-demo"
 url: "https://turtleshell.iqumnov.com"
 doi: "10.5281/zenodo.21921488"
 license: MIT
-version: "1.1.0"
+version: "1.1.1"
 date-released: "2026-12-01"
 keywords:
   - quantum computing
@@ -21,3 +21,4 @@ keywords:
   - Lindblad master equation
   - QuTiP
   - multi-tenant isolation
+

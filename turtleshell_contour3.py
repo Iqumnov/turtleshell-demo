@@ -58,10 +58,10 @@ ArrayOrFloat = npt.NDArray[np.float64] | float
 
 def _validate_rates(eta: float, n_dot: float) -> float:
     """Validate physical cooling/heating rates and return steady-state floor n_inf."""
-    if eta <= 0.0:
-        raise ValueError(f"Cooling rate eta must be positive, got {eta!r}")
-    if n_dot < 0.0:
-        raise ValueError(f"Heating rate n_dot must be non-negative, got {n_dot!r}")
+    if not math.isfinite(eta) or eta <= 0.0:
+        raise ValueError(f"Cooling rate eta must be finite and positive, got {eta!r}")
+    if not math.isfinite(n_dot) or n_dot < 0.0:
+        raise ValueError(f"Heating rate n_dot must be finite and non-negative, got {n_dot!r}")
     return n_dot / eta
 
 
@@ -92,11 +92,11 @@ def n_bar(
 ) -> ArrayOrFloat:
     """Eq. (5): mean phonon occupancy after cooling buffer duration tau."""
     n_inf = _validate_rates(eta, n_dot)
-    if n_0 < 0.0:
-        raise ValueError(f"Initial mean phonon number n_0 must be >= 0, got {n_0!r}")
+    if not math.isfinite(n_0) or n_0 < 0.0:
+        raise ValueError(f"Initial mean phonon number n_0 must be finite and >= 0, got {n_0!r}")
     tau_arr = np.asarray(tau, dtype=float)
-    if np.any(tau_arr < 0.0):
-        raise ValueError("Cooling duration tau must be non-negative")
+    if not np.all(np.isfinite(tau_arr)) or np.any(tau_arr < 0.0):
+        raise ValueError("Cooling duration tau must be finite and non-negative")
     res = n_inf + (n_0 - n_inf) * np.exp(-eta * tau_arr)
     if np.ndim(tau) == 0:
         return float(res)
@@ -115,9 +115,9 @@ def tau_buffer(
     Raises ValueError if n* <= n_dot / eta (physically unreachable threshold).
     """
     n_inf = _validate_rates(eta, n_dot)
-    if n_0 < 0.0:
-        raise ValueError(f"Initial mean phonon number n_0 must be >= 0, got {n_0!r}")
-    if n_star <= n_inf:
+    if not math.isfinite(n_0) or n_0 < 0.0:
+        raise ValueError(f"Initial mean phonon number n_0 must be finite and >= 0, got {n_0!r}")
+    if not math.isfinite(n_star) or n_star <= n_inf:
         raise ValueError(f"Target n*={n_star} must strictly exceed n_inf={n_inf:.4f}")
     if n_0 <= n_star:
         return 0.0
@@ -146,10 +146,10 @@ def qutip_cooling_curve(
     Returns (times, n(t)), or (None, None) when QuTiP is not installed.
     """
     _validate_rates(eta, n_dot)
-    if n_0 < 0.0:
-        raise ValueError(f"Initial phonon count n_0 must be >= 0, got {n_0!r}")
-    if tau_max <= 0.0:
-        raise ValueError(f"tau_max must be positive, got {tau_max!r}")
+    if not math.isfinite(n_0) or n_0 < 0.0:
+        raise ValueError(f"Initial phonon count n_0 must be finite and >= 0, got {n_0!r}")
+    if not math.isfinite(tau_max) or tau_max <= 0.0:
+        raise ValueError(f"tau_max must be finite and positive, got {tau_max!r}")
     if steps < 2:
         raise ValueError(f"steps must be >= 2, got {steps!r}")
 
@@ -176,7 +176,10 @@ def qutip_cooling_curve(
     H = 0.0 * num_op  # Rotating frame of the trap secular frequency
     c_ops = [math.sqrt(eta) * a, math.sqrt(n_dot) * a, math.sqrt(n_dot) * a.dag()]
     times = np.linspace(0.0, tau_max, steps)
-    res = qt.mesolve(H, rho0, times, c_ops, [num_op])
+    qt_major = int(str(getattr(qt, "__version__", "5")).split(".", maxsplit=1)[0])
+    solver_opts = {"atol": 1e-10, "rtol": 1e-8} if qt_major >= 5 else qt.Options(atol=1e-10, rtol=1e-8)
+    # Use keyword e_ops/c_ops for strict compatibility across QuTiP 4.x and QuTiP 5.x.
+    res = qt.mesolve(H, rho0, times, c_ops=c_ops, e_ops=[num_op], options=solver_opts)
     return times, np.asarray(res.expect[0], dtype=float)
 
 

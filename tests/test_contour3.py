@@ -9,8 +9,6 @@ from typing import Any
 
 import numpy as np
 import pytest
-from scipy import sparse
-from scipy.sparse.linalg import expm_multiply
 
 from turtleshell_contour3 import (
     ETA,
@@ -35,6 +33,9 @@ def _solve_lindblad_exact_scipy(
     dim: int = 45,
 ) -> np.ndarray[Any, Any]:
     """Independent finite-Fock-space Lindblad superoperator solver via sparse expm_multiply."""
+    sparse = pytest.importorskip("scipy.sparse")
+    from scipy.sparse.linalg import expm_multiply
+
     a = np.diag(np.sqrt(np.arange(1, dim, dtype=float)), 1)
     ad = a.T
     n_op = ad @ a
@@ -103,7 +104,13 @@ def test_invalid_physical_inputs_raise() -> None:
     with pytest.raises(ValueError):
         tau_buffer(-1.0)
     with pytest.raises(ValueError):
+        tau_buffer(float("nan"))
+    with pytest.raises(ValueError):
+        tau_buffer(100.0, eta=float("inf"))
+    with pytest.raises(ValueError):
         n_bar(-0.01, 10.0)
+    with pytest.raises(ValueError):
+        n_bar(float("nan"), 10.0)
 
 
 def test_exact_lindblad_superoperator_matches_analytical_ode() -> None:
