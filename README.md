@@ -153,15 +153,13 @@ Open an issue first; follow PEP 8; add tests; update documentation.
 ## Contact
 
 - **Matvei Igumnov** (developer) — `matvei@iqumnov.com`
-- **Kirill Pitelinsky** (supervisor) — `yekadath@gmail.com`
 
-**Affiliation:** Moscow Polytechnic University, Department of Information Security
+**Affiliation:** Independent Researcher (Quantum Systems & Security)
 
 ## Acknowledgments
 
-This work was supported by the Moscow Polytechnic University as part of the core
-research program. The authors thank the anonymous reviewers for constructive feedback
-that improved the clarity of the physical model.
+The author thanks anonymous reviewers and the open-source quantum computing
+community for constructive feedback that improved the clarity of the physical model.
 
 **Last updated:** August 2026 · **Version:** 1.0.0 · **License:** MIT (see `LICENSE`)
 
@@ -306,14 +304,12 @@ pytest -q
 ## Контакты
 
 - **Матвей Игумнов** (разработчик) — `matvei@iqumnov.com`
-- **Кирилл Пителинский** (научный руководитель) — `yekadath@gmail.com`
 
-**Аффилиация:** Московский политехнический университет, кафедра «Информационная безопасность».
+**Аффилиация:** Независимый исследователь (квантовые системы и информационная безопасность).
 
 ## Благодарности
 
-Работа выполнена в рамках базовой части научной деятельности Московского
-политехнического университета. Авторы благодарят анонимных рецензентов за конструктивные
+Автор благодарит анонимных рецензентов и открытое квантовое сообщество за конструктивные
 замечания, позволившие улучшить ясность изложения физической модели.
 
 **Обновлено:** август 2026 · **Версия:** 1.0.0 · **Лицензия:** MIT (см. `LICENSE`)
