@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "turtleshell-demo"
-version = "1.1.1"
+version = "1.1.2"
 description = "Reproducible numerical and Lindblad verification artifact for TurtleShell Contour 3 laser-cooling buffers."
 readme = "README.md"
 license = { text = "MIT" }

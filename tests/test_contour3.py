@@ -123,13 +123,14 @@ def test_exact_lindblad_superoperator_matches_analytical_ode() -> None:
 
 
 def test_qutip_interface_or_clean_fallback() -> None:
-    t_q, n_q = qutip_cooling_curve(10, tau_max=0.6, N=150)
-    if t_q is None:
-        assert n_q is None
-    else:
+    for n_0, tau_max in ((10, 0.6), (100, 1.0)):
+        t_q, n_q = qutip_cooling_curve(n_0, tau_max=tau_max)
+        if t_q is None:
+            assert n_q is None
+            return
         assert n_q is not None
         assert len(t_q) == len(n_q) == 200
-        assert float(np.max(np.abs(n_q - n_bar(t_q, 10.0)))) < 1e-6
+        assert float(np.max(np.abs(n_q - n_bar(t_q, float(n_0))))) < 1e-6
 
 
 def test_csv_generation_and_bit_for_bit_determinism(tmp_path: Path) -> None:

@@ -177,7 +177,12 @@ def qutip_cooling_curve(
     c_ops = [math.sqrt(eta) * a, math.sqrt(n_dot) * a, math.sqrt(n_dot) * a.dag()]
     times = np.linspace(0.0, tau_max, steps)
     qt_major = int(str(getattr(qt, "__version__", "5")).split(".", maxsplit=1)[0])
-    solver_opts = {"atol": 1e-10, "rtol": 1e-8} if qt_major >= 5 else qt.Options(atol=1e-10, rtol=1e-8)
+    # Scale tolerances tightly (atol=1e-12, rtol=1e-11) so n_0=100 expectation error stays ~1e-9 << 1e-6.
+    solver_opts = (
+        {"atol": 1e-12, "rtol": 1e-11, "nsteps": 10000}
+        if qt_major >= 5
+        else qt.Options(atol=1e-12, rtol=1e-11, nsteps=10000)
+    )
     # Use keyword e_ops/c_ops for strict compatibility across QuTiP 4.x and QuTiP 5.x.
     res = qt.mesolve(H, rho0, times, c_ops=c_ops, e_ops=[num_op], options=solver_opts)
     return times, np.asarray(res.expect[0], dtype=float)

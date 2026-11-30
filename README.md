@@ -152,7 +152,7 @@ single motional bus mode (Paper Section 5.3).
 
 **Affiliation:** Independent Researcher (Quantum Systems & Security)
 
-**Updated:** December 2026 · **Version:** 1.1.1 · **License:** MIT (`LICENSE`)
+**Updated:** December 2026 · **Version:** 1.1.2 · **License:** MIT (`LICENSE`)
 
 ---
 
@@ -244,4 +244,4 @@ pytest -v
 
 **Аффилиация:** Независимый исследователь (квантовые системы и информационная безопасность).
 
-**Обновлено:** декабрь 2026 · **Версия:** 1.1.1 · **Лицензия:** MIT (см. `LICENSE`)
+**Обновлено:** декабрь 2026 · **Версия:** 1.1.2 · **Лицензия:** MIT (см. `LICENSE`)
