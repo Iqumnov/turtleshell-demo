@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "TurtleShell Demo: Contour 3 Laser-Cooling Buffer Verification"
+message: "If you use this verification artifact in academic or engineering work, please cite it as below."
+type: software
+authors:
+  - given-names: "Matvei Dmitrievich"
+    family-names: "Igumnov"
+    email: "matvei@iqumnov.com"
+    orcid: "https://orcid.org/0009-0001-7924-1522"
+    affiliation: "Independent Researcher"
+repository-code: "https://github.com/Iqumnov/turtleshell-demo"
+url: "https://turtleshell.iqumnov.com"
+doi: "10.5281/zenodo.21921488"
+license: MIT
+version: "1.1.0"
+date-released: "2026-12-01"
+keywords:
+  - quantum computing
+  - trapped-ion quantum systems
+  - laser cooling buffer
+  - Lindblad master equation
+  - QuTiP
+  - multi-tenant isolation

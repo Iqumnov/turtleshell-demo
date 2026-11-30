@@ -1,315 +1,247 @@
-
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21921488.svg)](https://doi.org/10.5281/zenodo.21921488)
 
 # English
 
-**Open-source numerical verification artifact for: "Turtle Shell (TurtleShell):
+**Open-source numerical verification artifact for: *"Turtle Shell (TurtleShell):
 A Multi-Level Isolation System for Multi-User Quantum Information Systems Based on
-Trapped Particles".**
+Trapped Particles"*.**
 
 ## Overview
 
-TurtleShell Demo provides **reproducible numerical verification** of the analytical
+**TurtleShell Demo** provides **reproducible numerical verification** of the analytical
 model for **Contour 3** (temporal laser-cooling buffers) from the TurtleShell
-multi-tenant isolation framework.
+multi-tenant quantum cloud isolation architecture.
 
 **Scope:** This artifact verifies the phonon-cooling dynamics model (Eqs. 5–6 in the
 paper) using two independent methods:
-1. **Analytical solution** of the cooling ODE;
-2. **Independent numerical integration** via the QuTiP Lindblad master-equation solver (optional).
+1. **Analytical closed-form solution** of the cooling ODE;
+2. **Independent Lindblad master-equation integration** via the QuTiP `mesolve` solver (optional).
 
-The full four-contour TurtleShell implementation is under active development and will
-be released as a separate repository.
+The full four-contour platform (spectral partitioning, compiler anomaly detection, cooling buffers,
+Differential-SPC telemetry, `qib` CLI, and live interactive web simulator) is published in the
+companion repository **[TurtleShell](https://github.com/Iqumnov/TurtleShell)**
+(Zenodo DOI [10.5281/zenodo.24528037](https://doi.org/10.5281/zenodo.24528037) ·
+Live demo: [turtleshell.iqumnov.com](https://turtleshell.iqumnov.com)).
 
 ## What Is Verified
 
 ### Contour 3 — Temporal Laser-Cooling Buffers
 
-**Physical Model:** Laser cooling of trapped-ion motional modes between multi-tenant
-sessions to reset residual phonon excitation.
+**Physical Model:** Doppler laser cooling of shared trapped-ion motional bus modes between
+untrusted multi-tenant sessions to quench residual anomalous phonon heating.
 
 **Key Equations:**
 - **Eq. (5):** Mean phonon number dynamics: `n̄(τ) = n̄_∞ + (n̄₀ − n̄_∞)·exp(−ητ)`, where `n̄_∞ = ṅ/η`
-- **Eq. (6):** Required buffer duration: `τ_b = (1/η)·ln[(n̄₀ − ṅ/η)/(n* − ṅ/η)]`
+- **Eq. (6):** Required buffer duration: `τ_b = (1/η)·ln[(n̄₀ − ṅ/η)/(n* − ṅ/η)]` (or `0` when `n̄₀ ≤ n*`)
 
-**Parameters** (Table 2 in paper):
+**Baseline Parameters** (Table 2 in paper):
 - `η = 10 s⁻¹` (laser cooling rate)
 - `ṅ = 1 phonon/s` (anomalous heating rate)
-- `n* = 0.2` (threshold for safe session)
+- `n* = 0.2` (safe inter-tenant residual threshold)
 
-**Result:** At typical parameters (n̄₀ = 100), the analytical estimate gives
-**τ_b = 0.6906754779 s** (exactly `0.1·ln 999`), and the independent QuTiP Lindblad
-solution reproduces the analytical curve with a maximum deviation below **10⁻⁶**.
+**Result:** At baseline parameters (`n̄₀ = 100`), Eq. (6) yields
+**`τ_b = 0.6906754779 s`** (exact `0.1·ln 999`), and the independent QuTiP Lindblad
+solver reproduces Eq. (5) with maximum absolute deviation **below `10⁻⁶`**.
 
 ## Quick Start
 
 ### Requirements
 
-**Core dependencies:** Python 3.8+, NumPy ≥ 1.24, Matplotlib ≥ 3.7.
-**Optional (independent QuTiP verification):** QuTiP ≥ 4.7 (tested with 4.x and 5.x).
+- **Core:** Python 3.9+, NumPy ≥ 1.24, Matplotlib ≥ 3.7
+- **Optional (Method B Lindblad verifier):** QuTiP ≥ 4.7 (tested with 4.x and 5.x)
+- **Dev / Exact Superoperator Tests:** pytest ≥ 8.0, SciPy ≥ 1.10
 
 ### Installation
 
 ```bash
-git clone https://github.com/iqumnov/turtleshell-demo.git
+git clone https://github.com/Iqumnov/turtleshell-demo.git
 cd turtleshell-demo
-pip install numpy matplotlib
-pip install qutip   # optional
+pip install -r requirements.txt
+pip install qutip   # optional independent QuTiP solver
 ```
 
 ### Running the Verification
 
 ```bash
-python turtleshell_contour3.py
+python turtleshell_contour3.py --output-dir out
+# Useful flags: --skip-plots | --no-qutip | --initial-state {fock,thermal}
 ```
 
-**Output:**
-- `contour3_buffer_dynamics.png` — Fig. 7 in paper (analytical curves + QuTiP points);
-- `figure6_data_n10.csv`, `figure6_data_n100.csv`, `figure6_data_n1000.csv` — data to draw Fig. 6 in LaTeX/pgfplots;
-- `figure7_data.csv` — reproducibility data (analytical curves);
-- `figure7_qutip.csv` — QuTiP reference curve (if QuTiP is installed);
-- Console verification report with built-in assertions.
-
-**Note:** Fig. 6 is rendered in the paper via LaTeX/pgfplots from the generated CSV
-data; the script does not emit a Fig. 6 PNG.
+**Outputs written to `--output-dir` (default: current directory):**
+- `contour3_buffer_duration.png` — Fig. 6 (`τ_b(ṅ)` scaling & `ṅ = n*η` asymptote);
+- `figure6_data_n10.csv`, `figure6_data_n100.csv`, `figure6_data_n1000.csv` — Fig. 6 datasets for LaTeX/pgfplots;
+- `contour3_buffer_dynamics.png` — Fig. 7 (analytical cooling dynamics + QuTiP points);
+- `figure7_data.csv` — Fig. 7 analytical curves (`τ`, `n̄_0 = 10, 100, 1000`);
+- `figure7_qutip.csv` — QuTiP Lindblad reference curve (emitted when QuTiP is installed);
+- Console verification report with strict assertions (`< 10⁻¹²` analytical parity, `< 10⁻⁶` QuTiP parity).
 
 ## Reproducibility
 
-### Deterministic Execution
-
-This code is **fully deterministic**: no random number generation, no
-platform-dependent operations, bit-reproducible across runs and systems.
+This artifact is **fully deterministic**: zero PRNG sampling, bit-for-bit identical CSV exports
+verified automatically across runs in CI.
 
 ### Control Numbers
 
-| Parameter | Value | Source |
+| Parameter | Exact Value | Source |
 |---|---|---|
-| τ_b (n̄₀ = 100) | 0.6906754779 s | Eq. (6), exact `0.1·ln 999` |
-| τ_b (n̄₀ = 10) | 0.4595119850 s | Eq. (6) |
-| τ_b (n̄₀ = 1000) | 0.9210240367 s | Eq. (6) |
-| n̄_∞ | 0.1 phonons | ṅ/η |
-| max \|n̄_QuTiP − n̄_analytical\| | < 10⁻⁶ | independent Lindblad solve |
+| `τ_b (n̄₀ = 100)` | `0.6906754779 s` | Eq. (6), `0.1·ln 999` |
+| `τ_b (n̄₀ = 10)` | `0.4595119850 s` | Eq. (6), `0.1·ln 99` |
+| `τ_b (n̄₀ = 1000)` | `0.9210240367 s` | Eq. (6), `0.1·ln 9999` |
+| `n̄_∞` | `0.1 phonons` | `ṅ/η` |
+| `max \|n̄_QuTiP − n̄_analytical\|` | `< 10⁻⁶` | independent Lindblad solve |
 
-### QuTiP Verification (Optional)
+### Independent Lindblad Verification (Eq. 2)
 
-If QuTiP is installed, the script independently integrates the Lindblad master equation
+Both `qutip_cooling_curve()` and the SciPy superoperator unit test integrate the master equation
 
 ```text
 dρ/dt = Σ_k [ L_k ρ L_k† − ½ {L_k† L_k, ρ} ]
 ```
 
-with the collapse operators of Eq. (2) in the paper:
-- `L_1 = √η · a` (laser cooling)
-- `L_2 = √ṅ · a` and `L_3 = √ṅ · a†` (symmetric heating pair, giving dn̄/dt = +ṅ)
+with the collapse operators from Eq. (2) of the paper:
+- `L_1 = √η · a` (Doppler laser cooling, contributing `−η·n̄`);
+- `L_2 = √ṅ · a` and `L_3 = √ṅ · a†` (symmetric infinite-temperature anomalous heating pair, contributing constant `dn̄/dt = +ṅ` independent of `n̄`).
 
-starting from the Fock state |n̄₀ = 100⟩. The QuTiP solution matches Eq. (5) to within **10⁻⁶**.
+Starting from the Fock state `|n̄₀ = 100⟩` (`qt.ket2dm(qt.basis(dim, 100))`), the finite-basis truncation error is zero and the QuTiP trajectory matches Eq. (5) within **`10⁻⁶`**.
 
 ## Repository Structure
 
 ```text
 turtleshell-demo/
-├── README.md                        # this file
+├── .github/workflows/
+│   ├── ci.yml                       # Core & QuTiP CI workflows
+│   └── release.yml                  # Automated GitHub Release artifact workflow
+├── README.md                        # Bilingual technical documentation (EN / RU)
 ├── LICENSE                          # MIT License
-├── CITATION.cff                     # citation metadata
-├── turtleshell_contour3.py          # main verification script
-├── tests/
-│   └── test_contour3.py             # unit tests
-├── requirements.txt                 # Python dependencies
-├── contour3_buffer_dynamics.png     # Fig. 7 (generated)
-├── figure6_data_n10.csv             # Fig. 6 data (generated)
-├── figure6_data_n100.csv            # (generated)
-├── figure6_data_n1000.csv           # (generated)
-├── figure7_data.csv                 # reproducibility data (generated)
-└── figure7_qutip.csv                # QuTiP reference (generated, optional)
+├── CITATION.cff                     # Machine-readable academic citation
+├── pyproject.toml                   # Python packaging & pytest configuration
+├── requirements.txt                 # Pinned minimum runtime dependencies
+├── turtleshell_contour3.py          # Standalone Contour 3 CLI & numerical verifier
+└── tests/
+    └── test_contour3.py             # Analytical, SciPy Lindblad, QuTiP, CSV & determinism tests
 ```
 
 ## Testing
 
 ```bash
-pytest -q
+pip install pytest scipy
+pytest -v
 ```
 
-The test suite verifies:
-1. Analytical formula consistency (Eq. 6 reproduces the threshold n* exactly);
-2. Exact buffer time: `τ_b(100) = 0.1·ln 999` to 10⁻⁹;
-3. Monotonicity: larger n̄₀ → larger τ_b;
-4. Unreachable threshold raises `ValueError` (n* ≤ ṅ/η).
+The test suite checks:
+1. Exact closed-form formulas for `n̄₀ = 10, 100, 1000` and arbitrary parameter grids `(η, ṅ, n*)`;
+2. Monotonicity and clamping `tau_buffer(n̄₀ ≤ n*) == 0.0`;
+3. Input validation (`n* ≤ ṅ/η`, `η ≤ 0`, `ṅ < 0`, `τ < 0`, `n̄₀ < 0` raise `ValueError`);
+4. Exact finite-Fock SciPy Lindblad superoperator parity (`< 10⁻⁸`) and QuTiP solver parity (`< 10⁻⁶` when installed);
+5. Bit-for-bit deterministic CSV generation.
 
-## Limitations and Scope
+## Limitations & Scope
 
-This repository ships **only** the Contour-3 verification. It does NOT
-include the full four-contour runtime, multi-platform QPU simulator, attack scenarios,
-or the economic model.
+This repository isolates **only Contour 3** for lightweight standalone reproduction.
+For Contours 1–4, multi-platform QPU simulation (IBM Eagle/Heron, Sr-87 lattice, Paul trap),
+ROI modeling, and the browser app, use **[Iqumnov/TurtleShell](https://github.com/Iqumnov/TurtleShell)**.
 
-Physical assumptions: linear cooling (Lamb–Dicke regime), constant heating rate ṅ,
-single-mode approximation. See Section 5.3 of the paper.
-
-## Contributing
-
-Open an issue first; follow PEP 8; add tests; update documentation.
+Physical assumptions: Lamb–Dicke linear Doppler cooling, stationary anomalous heating rate `ṅ`,
+single motional bus mode (Paper Section 5.3).
 
 ## Contact
 
-- **Matvei Igumnov** (developer) — `matvei@iqumnov.com`
+- **Matvei Igumnov** — `matvei@iqumnov.com` · [iqumnov.com](https://iqumnov.com)
 
 **Affiliation:** Independent Researcher (Quantum Systems & Security)
 
-## Acknowledgments
-
-The author thanks anonymous reviewers and the open-source quantum computing
-community for constructive feedback that improved the clarity of the physical model.
-
-**Last updated:** August 2026 · **Version:** 1.0.0 · **License:** MIT (see `LICENSE`)
+**Updated:** December 2026 · **Version:** 1.1.0 · **License:** MIT (`LICENSE`)
 
 ---
 
 # Русский
 
-**Открытый артефакт численной верификации для: «Черепаший панцирь
+**Открытый артефакт численной верификации для статьи: «Черепаший панцирь
 (TurtleShell): многоуровневая система изоляции многопользовательских квантовых
 информационных систем на основе удерживаемых частиц».**
 
 ## Обзор
 
-TurtleShell Demo предоставляет **воспроизводимую численную верификацию** аналитической
+**TurtleShell Demo** обеспечивает **воспроизводимую численную верификацию** аналитической
 модели **Контура 3** (временны́е буферы лазерного охлаждения) многопользовательской
-системы изоляции TurtleShell.
+архитектуры изоляции квантовых облаков TurtleShell.
 
-**Область применения:** артефакт верифицирует модель динамики охлаждения фононов
-(уравнения (5)–(6) статьи) двумя независимыми методами:
+**Область применения:** скрипт проверяет модель динамики охлаждения фононов
+(уравнения (5)–(6) статьи) двумя независимыми способами:
 1. **Аналитическое решение** ОДУ охлаждения;
 2. **Независимое численное интегрирование** уравнения Линдблада в QuTiP (опционально).
 
-Полная реализация всех четырёх контуров TurtleShell находится в активной разработке и
-будет выпущена отдельным репозиторием.
+Полная четырёхконтурная платформа (спектральное разбиение, детекция аномалий компиляции,
+буферы охлаждения, дифференциальная телеметрия SPC, CLI `qib` и интерактивный веб-симулятор)
+опубликована в основном репозитории **[TurtleShell](https://github.com/Iqumnov/TurtleShell)**
+(Zenodo DOI [10.5281/zenodo.24528037](https://doi.org/10.5281/zenodo.24528037) ·
+Живое демо: [turtleshell.iqumnov.com](https://turtleshell.iqumnov.com)).
 
 ## Что верифицируется
 
 ### Контур 3 — Временны́е буферы лазерного охлаждения
 
-**Физическая модель:** лазерное охлаждение колебательных мод захваченных ионов между
-сеансами разных пользователей для сброса остаточного фононного возбуждения.
+**Физическая модель:** доплеровское лазерное охлаждение общих колебательных мод
+захваченных ионов между сеансами разных пользователей для подавления остаточного
+фононного возбуждения.
 
 **Ключевые уравнения:**
-- **Ур. (5):** динамика среднего числа фононов: `n̄(τ) = n̄_∞ + (n̄₀ − n̄_∞)·exp(−ητ)`, где `n̄_∞ = /η`
-- **Ур. (6):** требуемая длительность буфера: `τ_b = (1/η)·ln[(n̄₀ − ṅ/η)/(n* − ṅ/η)]`
+- **Ур. (5):** динамика среднего числа фононов: `n̄(τ) = n̄_∞ + (n̄₀ − n̄_∞)·exp(−ητ)`, где `n̄_∞ = ṅ/η`
+- **Ур. (6):** требуемая длительность буфера: `τ_b = (1/η)·ln[(n̄₀ − ṅ/η)/(n* − ṅ/η)]` (или `0`, если `n̄₀ ≤ n*`)
 
-**Параметры** (Таблица 2 статьи):
+**Базовые параметры** (Таблица 2 статьи):
 - `η = 10 с⁻¹` (скорость лазерного охлаждения)
-- `ṅ = 1 фон/с` (скорость аномального нагрева)
+- `ṅ = 1 фонон/с` (скорость аномального нагрева)
 - `n* = 0.2` (порог безопасного сеанса)
 
-**Результат:** при типовых параметрах (n̄₀ = 100) аналитическая оценка даёт
-**τ_b = 0.6906754779 с** (точно `0.1·ln 999`), а независимое решение Линдблада в QuTiP
-воспроизводит аналитическую кривую с максимальным отклонением менее **10⁻⁶**.
+**Результат:** при базовых параметрах (`n̄₀ = 100`) аналитическая оценка даёт
+**`τ_b = 0.6906754779 с`** (точно `0.1·ln 999`), а независимое решение Линдблада в QuTiP
+воспроизводит ур. (5) с максимальным отклонением **менее `10⁻⁶`**.
 
 ## Быстрый старт
 
-### Требования
-
-**Базовые зависимости:** Python 3.8+, NumPy ≥ 1.24, Matplotlib ≥ 3.7.
-**Опционально:** QuTiP ≥ 4.7 (протестировано с 4.x и 5.x).
-
-### Установка
+### Установка и запуск
 
 ```bash
-git clone https://github.com/iqumnov/turtleshell-demo.git
+git clone https://github.com/Iqumnov/turtleshell-demo.git
 cd turtleshell-demo
-pip install numpy matplotlib
-pip install qutip   # опционально
+pip install -r requirements.txt
+pip install qutip   # опционально для независимой проверки в QuTiP
+
+python turtleshell_contour3.py --output-dir out
 ```
 
-### Запуск верификации
+**Выходные файлы в `--output-dir`:**
+- `contour3_buffer_duration.png` — Рис. 6 (зависимость `τ_b(ṅ)` и асимптота `ṅ = n*η`);
+- `figure6_data_n10.csv`, `figure6_data_n100.csv`, `figure6_data_n1000.csv` — CSV-данные для LaTeX/pgfplots;
+- `contour3_buffer_dynamics.png` — Рис. 7 (аналитические кривые + точки QuTiP);
+- `figure7_data.csv` — воспроизводимые аналитические кривые;
+- `figure7_qutip.csv` — опорная кривая QuTiP (при установленном QuTiP);
+- Консольный отчёт верификации с жёсткими проверками.
 
-```bash
-python turtleshell_contour3.py
-```
+### Контрольные числа и тест-сьют
 
-**Выходные файлы:**
-- `contour3_buffer_dynamics.png` — Рис. 7 статьи (аналитические кривые + точки QuTiP);
-- `figure6_data_n10.csv`, `figure6_data_n100.csv`, `figure6_data_n1000.csv` — данные для Рис. 6 (LaTeX/pgfplots);
-- `figure7_data.csv` — данные воспроизводимости (аналитика);
-- `figure7_qutip.csv` — опорная кривая QuTiP (если установлен);
-- консольный отчёт верификации со встроенными утверждениями.
-
-**Примечание:** Рис. 6 в статье отрисовывается через LaTeX/pgfplots из сгенерированных
-CSV; скрипт не создаёт PNG для Рис. 6.
-
-## Воспроизводимость
-
-Код **полностью детерминирован**: без генератора случайных чисел, без
-платформозависимых операций, побитово воспроизводим между запусками и системами.
-
-### Контрольные числа
-
-| Параметр | Значение | Источник |
+| Параметр | Точное значение | Источник |
 |---|---|---|
-| τ_b (n̄₀ = 100) | 0.6906754779 с | Ур. (6), точно `0.1·ln 999` |
-| τ_b (n̄₀ = 10) | 0.4595119850 с | Ур. (6) |
-| τ_b (n̄₀ = 1000) | 0.9210240367 с | Ур. (6) |
-| n̄_∞ | 0.1 фононов | ṅ/η |
-| макс. \|n̄_QuTiP − n̄_аналитика\| | < 10⁻⁶ | независимый расчёт Линдблада |
-
-### QuTiP-верификация (опционально)
-
-При установленном QuTiP скрипт независимо интегрирует уравнение Линдблада с операторами
-коллапса из уравнения (2) статьи: `L_1 = √η·a` (охлаждение), `L_2 = √ṅ·a` и
-`L_3 = √ṅ·a†` (симметричная пара нагрева, дающая dn̄/dt = +ṅ), начиная с фоковского
-состояния |n̄₀ = 100⟩. Решение совпадает с ур. (5) с точностью до **10⁻⁶**.
-
-## Структура репозитория
-
-```text
-turtleshell-demo/
-├── README.md                        # этот файл
-├── LICENSE                          # лицензия MIT
-├── CITATION.cff                     # метаданные цитирования
-├── turtleshell_contour3.py          # основной скрипт верификации
-├── tests/
-│   └── test_contour3.py             # юнит-тесты
-├── requirements.txt                 # зависимости Python
-├── contour3_buffer_dynamics.png     # Рис. 7 (генерируется)
-├── figure6_data_n10.csv             # данные Рис. 6 (генерируется)
-├── figure6_data_n100.csv            # (генерируется)
-├── figure6_data_n1000.csv           # (генерируется)
-├── figure7_data.csv                 # данные воспроизводимости (генерируется)
-└── figure7_qutip.csv                # опорная кривая QuTiP (генерируется, опц.)
-```
-
-## Тестирование
+| `τ_b (n̄₀ = 100)` | `0.6906754779 с` | Ур. (6), `0.1·ln 999` |
+| `τ_b (n̄₀ = 10)` | `0.4595119850 с` | Ур. (6), `0.1·ln 99` |
+| `τ_b (n̄₀ = 1000)` | `0.9210240367 с` | Ур. (6), `0.1·ln 9999` |
+| `n̄_∞` | `0.1 фонона` | `ṅ/η` |
+| `макс. \|n̄_QuTiP − n̄_аналитика\|` | `< 10⁻⁶` | независимый расчёт Линдблада |
 
 ```bash
-pytest -q
+pip install pytest scipy
+pytest -v
 ```
 
-Тесты проверяют: согласованность формул (ур. 6 точно воспроизводит порог n*); точное
-время буфера `τ_b(100) = 0.1·ln 999` с точностью 10⁻⁹; монотонность (больше n̄₀ →
-больше τ_b); недостижимый порог вызывает `ValueError` (n* ≤ ṅ/η).
-
-## Ограничения и область применения
-
-Репозиторий содержит **только** верификацию Контура 3. Полная
-четырёхконтурная система, мультиплатформенный симулятор QPU, сценарии атак и
-экономическая модель сюда не входят.
-
-Физические допущения: линейное охлаждение (режим Лэмба–Дике), постоянная скорость
-нагрева ṅ, одномодовое приближение. См. раздел 5.3 статьи.
-
-## Участие
-
-Сначала откройте issue; следуйте PEP 8; добавляйте тесты; обновляйте документацию.
+Тесты проверяют точность ур. (5)–(6), монотонность, обработку пограничных случаев (`ValueError` при `n* ≤ ṅ/η`, `0.0` при `n̄₀ ≤ n*`), точное совпадение с численным супероператором Линдблада (`SciPy`, точность `< 10⁻⁸`) и опциональным `QuTiP` (`< 10⁻⁶`), а также побитовый детерминизм экспорта CSV.
 
 ## Контакты
 
-- **Матвей Игумнов** (разработчик) — `matvei@iqumnov.com`
+- **Матвей Игумнов** — `matvei@iqumnov.com` · [iqumnov.com](https://iqumnov.com)
 
 **Аффилиация:** Независимый исследователь (квантовые системы и информационная безопасность).
 
-## Благодарности
-
-Автор благодарит анонимных рецензентов и открытое квантовое сообщество за конструктивные
-замечания, позволившие улучшить ясность изложения физической модели.
-
-**Обновлено:** август 2026 · **Версия:** 1.0.0 · **Лицензия:** MIT (см. `LICENSE`)
+**Обновлено:** декабрь 2026 · **Версия:** 1.1.0 · **Лицензия:** MIT (см. `LICENSE`)
